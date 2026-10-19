@@ -1,8 +1,11 @@
 import './App.css'
+import logo from './assets/pawdoodle.png'
 
 function App() {
   return (
-    <div className="layout">
+    <>
+      <img src={logo} alt="PawDoodle" className="site-logo" />
+      <div className="layout">
 
       {/* Bluetooth button */}
       <button
@@ -37,7 +40,9 @@ function App() {
       </div>
 
     </div>
+    </>
   )
 }
 
 export default App
+

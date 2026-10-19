@@ -1,3 +1,13 @@
+/* === Top-left logo === */
+.site-logo {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  height: 48px;
+  width: auto;
+  z-index: 10;
+}
+
 /* === Layout wrapper === */
 .layout {
   display: flex;
