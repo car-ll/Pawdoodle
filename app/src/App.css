@@ -1,4 +1,4 @@
-/* === Top-left logo === */
+/* Top-left logo */
 .site-logo {
   position: fixed;
   top: 16px;
@@ -8,7 +8,7 @@
   z-index: 10;
 }
 
-/* === Layout wrapper === */
+/* Layout wrapper */
 .layout {
   display: flex;
   flex-direction: column;
@@ -20,7 +20,7 @@
   box-sizing: border-box;
 }
 
-/* === 2x2 grid of big buttons === */
+/* 2x2 grid of big buttons */
 .btn-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -29,7 +29,7 @@
   max-width: 600px;
 }
 
-/* === Shared button base === */
+/* Shared button base */
 .btn {
   cursor: pointer;
   border-radius: 16px;
@@ -60,7 +60,7 @@
   outline-offset: 3px;
 }
 
-/* === Medium Bluetooth button (top) === */
+/* Medium Bluetooth button (top) */
 .btn-medium {
   display: flex;
   align-items: center;
@@ -83,7 +83,7 @@
   color: inherit;
 }
 
-/* === Big buttons (2x2 grid) === */
+/* Big buttons (2x2 grid) */
 .btn-big {
   display: flex;
   flex-direction: column;
@@ -100,9 +100,7 @@
   line-height: 1;
 }
 
-/* ===========================
-   MODAL
-   =========================== */
+/* MODAL */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -116,8 +114,13 @@
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .modal {
@@ -132,8 +135,15 @@
 }
 
 @keyframes slide-up {
-  from { transform: translateY(20px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .modal-close {
@@ -151,7 +161,11 @@
   line-height: 1;
   padding: 4px 8px;
 }
-.modal-close:hover { opacity: 1; border-color: var(--border); }
+
+.modal-close:hover {
+  opacity: 1;
+  border-color: var(--border);
+}
 
 .modal-title {
   margin: 0 0 8px;
@@ -179,28 +193,36 @@
   transition: opacity 0.2s, transform 0.15s;
   margin-top: 8px;
 }
+
 .modal-action-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
-.modal-action-btn:not(:disabled):hover { transform: translateY(-1px); opacity: 0.9; }
-.modal-action-btn:not(:disabled):active { transform: translateY(0); }
+
+.modal-action-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  opacity: 0.9;
+}
+
+.modal-action-btn:not(:disabled):active {
+  transform: translateY(0);
+}
 
 .modal-action-btn.primary {
   background: var(--accent);
   color: #fff;
 }
+
 .modal-action-btn.primary:not(:disabled):hover {
   background: color-mix(in srgb, var(--accent) 85%, #000);
 }
+
 .modal-action-btn.danger {
   background: #c0392b;
   color: #fff;
 }
 
-/* ===========================
-   SOUND OPTION LIST
-   =========================== */
+/* SOUND OPTION LIST */
 .option-list {
   list-style: none;
   padding: 0;
@@ -226,25 +248,26 @@
   transition: border-color 0.2s, background 0.2s, color 0.2s;
   text-align: left;
 }
+
 .option-item:hover {
   border-color: var(--accent-border);
   background: var(--accent-light);
 }
+
 .option-item.selected {
   border-color: var(--accent);
   background: var(--accent-light);
   color: var(--text-h);
   font-weight: 600;
 }
+
 .option-item .check {
   color: var(--accent);
   font-size: 1rem;
   font-weight: 700;
 }
 
-/* ===========================
-   COLOUR SWATCHES
-   =========================== */
+/* COLOUR SWATCHES */
 .colour-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -264,7 +287,12 @@
   cursor: pointer;
   transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
 }
-.colour-swatch:hover { transform: translateY(-2px); border-color: var(--swatch); }
+
+.colour-swatch:hover {
+  transform: translateY(-2px);
+  border-color: var(--swatch);
+}
+
 .colour-swatch.selected {
   border-color: var(--swatch);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--swatch) 25%, transparent);
@@ -276,7 +304,7 @@
   border-radius: 50%;
   background: var(--swatch);
   display: block;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
 .swatch-label {
@@ -285,9 +313,7 @@
   color: var(--text-muted);
 }
 
-/* ===========================
-   CUSTOM TEXTAREA
-   =========================== */
+/* CUSTOM TEXTAREA */
 .custom-input {
   width: 100%;
   box-sizing: border-box;
@@ -304,6 +330,7 @@
   transition: border-color 0.2s, box-shadow 0.2s;
   outline: none;
 }
+
 .custom-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-light);

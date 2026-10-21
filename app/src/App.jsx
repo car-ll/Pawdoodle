@@ -2,7 +2,7 @@ import { useState } from 'react'
 import './App.css'
 import logo from './assets/pawdoodle.png'
 
-/* ─── Modal content definitions ─── */
+/*Modal content definitions*/
 const SOUNDS = [
   { id: 'bark', label: 'Bark' },
   { id: 'bird', label: 'Bird' },
@@ -31,7 +31,7 @@ function Modal({ title, onClose, children }) {
   )
 }
 
-/* ─── Bluetooth SVG ─── */
+/* Bluetooth SVG */
 function BluetoothIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -84,7 +84,7 @@ export default function App() {
 
       </div>
 
-      {/* ── Bluetooth modal ── */}
+      {/* Bluetooth modal */}
       {modal === 'bluetooth' && (
         <Modal title="Bluetooth" onClose={close}>
           <p className="modal-desc">
@@ -101,7 +101,7 @@ export default function App() {
         </Modal>
       )}
 
-      {/* ── Treat modal ── */}
+      {/* Treat modal */}
       {modal === 'treat' && (
         <Modal title="Dispense a Treat" onClose={close}>
           <p className="modal-desc">
@@ -118,7 +118,7 @@ export default function App() {
         </Modal>
       )}
 
-      {/* ── Sound modal ── */}
+      {/* Sound modal */}
       {modal === 'sound' && (
         <Modal title="Choose a Sound" onClose={close}>
           <p className="modal-desc">Select a sound to play through the mat.</p>
@@ -148,7 +148,7 @@ export default function App() {
         </Modal>
       )}
 
-      {/* ── Light modal ── */}
+      {/* Light modal */}
       {modal === 'light' && (
         <Modal title="Choose a Colour" onClose={close}>
           <p className="modal-desc">Select a colour for the mat's light.</p>
@@ -178,7 +178,7 @@ export default function App() {
         </Modal>
       )}
 
-      {/* ── Custom modal ── */}
+      {/* Custom modal */}
       {modal === 'custom' && (
         <Modal title="Custom Action" onClose={close}>
           <p className="modal-desc">
