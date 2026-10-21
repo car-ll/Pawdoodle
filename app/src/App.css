@@ -33,27 +33,30 @@
 .btn {
   cursor: pointer;
   border-radius: 16px;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  background: var(--accent-bg, #1e1e2e);
-  color: var(--accent, #a6e3a1);
-  border: 2px solid transparent;
-  transition: border-color 0.25s, box-shadow 0.25s, transform 0.15s;
+  letter-spacing: 0.02em;
+  background: var(--bg-surface);
+  color: var(--text-h);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s, background 0.2s;
 }
 
 .btn:hover {
-  border-color: var(--accent-border, #a6e3a1);
-  box-shadow: 0 4px 24px rgba(166, 227, 161, 0.15);
+  border-color: var(--accent-border);
+  background: var(--accent-light);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
 .btn:active {
   transform: translateY(0);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--accent, #a6e3a1);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -67,16 +70,17 @@
 }
 
 .btn-medium.bt-connected {
-  background: #1a3a2a;
-  color: #4dff88;
-  border-color: #4dff88;
-  box-shadow: 0 0 18px rgba(77, 255, 136, 0.25);
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-sm);
 }
 
 .bt-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
+  color: inherit;
 }
 
 /* === Big buttons (2x2 grid) === */
@@ -118,12 +122,12 @@
 
 .modal {
   position: relative;
-  background: var(--bg, #13131f);
-  border: 1px solid var(--border, #2a2a3d);
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 20px;
   padding: 36px 32px 28px;
   width: min(480px, 90vw);
-  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  box-shadow: var(--shadow-lg);
   animation: slide-up 0.2s ease;
 }
 
@@ -137,28 +141,30 @@
   top: 14px;
   right: 16px;
   background: none;
-  border: none;
-  color: var(--text, #cdd6f4);
-  font-size: 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 1rem;
   cursor: pointer;
-  opacity: 0.5;
-  transition: opacity 0.2s;
+  opacity: 0.7;
+  transition: opacity 0.2s, border-color 0.2s;
   line-height: 1;
-  padding: 4px 6px;
+  padding: 4px 8px;
 }
-.modal-close:hover { opacity: 1; }
+.modal-close:hover { opacity: 1; border-color: var(--border); }
 
 .modal-title {
   margin: 0 0 8px;
-  font-size: 1.4rem;
-  color: var(--text-h, #cdd6f4);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-h);
 }
 
 .modal-desc {
   margin: 0 0 20px;
-  font-size: 0.95rem;
-  color: var(--text-muted, #9399b2);
-  line-height: 1.5;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.6;
 }
 
 /* Primary / danger action buttons inside modal */
@@ -181,11 +187,14 @@
 .modal-action-btn:not(:disabled):active { transform: translateY(0); }
 
 .modal-action-btn.primary {
-  background: var(--accent, #a6e3a1);
-  color: #11111b;
+  background: var(--accent);
+  color: #fff;
+}
+.modal-action-btn.primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
 }
 .modal-action-btn.danger {
-  background: #ff4d4d;
+  background: #c0392b;
   color: #fff;
 }
 
@@ -208,26 +217,29 @@
   justify-content: space-between;
   padding: 12px 16px;
   border-radius: 10px;
-  border: 2px solid var(--border, #2a2a3d);
-  background: var(--accent-bg, #1e1e2e);
-  color: var(--text, #cdd6f4);
-  font-size: 0.95rem;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
   text-align: left;
 }
 .option-item:hover {
-  border-color: var(--accent, #a6e3a1);
+  border-color: var(--accent-border);
+  background: var(--accent-light);
 }
 .option-item.selected {
-  border-color: var(--accent, #a6e3a1);
-  background: #1a3a2a;
-  color: #4dff88;
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--text-h);
   font-weight: 600;
 }
 .option-item .check {
-  color: #4dff88;
-  font-size: 1.1rem;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 /* ===========================
@@ -247,29 +259,30 @@
   gap: 8px;
   padding: 14px 8px;
   border-radius: 12px;
-  border: 2px solid var(--border, #2a2a3d);
-  background: var(--accent-bg, #1e1e2e);
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
   cursor: pointer;
-  transition: border-color 0.2s, transform 0.15s;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
 }
 .colour-swatch:hover { transform: translateY(-2px); border-color: var(--swatch); }
 .colour-swatch.selected {
   border-color: var(--swatch);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--swatch) 40%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--swatch) 25%, transparent);
 }
 
 .swatch-circle {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--swatch);
   display: block;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
 }
 
 .swatch-label {
-  font-size: 0.8rem;
-  color: var(--text-muted, #9399b2);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 /* ===========================
@@ -278,18 +291,20 @@
 .custom-input {
   width: 100%;
   box-sizing: border-box;
-  background: var(--accent-bg, #1e1e2e);
-  border: 2px solid var(--border, #2a2a3d);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
   border-radius: 10px;
-  color: var(--text, #cdd6f4);
-  font-size: 0.95rem;
+  color: var(--text-h);
+  font-size: 0.9rem;
+  line-height: 1.55;
   padding: 12px 14px;
   resize: vertical;
   font-family: inherit;
   margin-bottom: 8px;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
   outline: none;
 }
 .custom-input:focus {
-  border-color: var(--accent, #a6e3a1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
 }
