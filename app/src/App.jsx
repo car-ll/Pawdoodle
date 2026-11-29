@@ -77,9 +77,9 @@ export default function App() {
           <button className="btn btn-big" id="btn-light" onClick={() => open('light')}>
             <span className="btn-label">Light</span>
           </button>
-          <button className="btn btn-big" id="btn-custom" onClick={() => open('custom')}>
-            <span className="btn-label">Custom</span>
-          </button>
+          {/* <button className="btn btn-big" id="btn-custom" onClick={() => open('custom')}> */}
+            {/* <span className="btn-label">Custom</span> */}
+          {/* </button>  */}
         </div>
 
       </div>

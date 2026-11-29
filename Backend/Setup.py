@@ -4,7 +4,7 @@ import bluetooth, json, time
 
 # ---------- Settings ----------
 DEVICE_NAME = "Interactive Dog Mat"
-MAX_TREATS = 5
+DEFAULT_MAX_TREATS = 5
 DAY_SECONDS = 24 * 60 * 60
 VOLUME = 20            # 0-30
 LED_ON_MS = 1500       # how long a colour stays lit after a sound
@@ -30,7 +30,7 @@ def set_volume(v):
 
 #COLOR_PINS 12 = stakeholder
 COLOUR_PINS = (7, 8, 11, 12)
-colours = [Pin(p, Pin.OUT) for p in COLOR_PINS]
+colours = [Pin(p, Pin.OUT) for p in COLOUR_PINS]
 led_off_at = [None] * len(colours)
 active_feature = None
 
@@ -116,19 +116,16 @@ def refresh_treat_window():
         window_start = now
 
 def try_dispense():
-    global treats_today, window_start
-    now = time.time()
-    if now - window_start >= DAY_SECONDS:
-        treats_today = 0
-        window_start = now
-    if treats_today < MAX_TREATS:
+    global treats_today
+    refresh_treat_window()
+
+    if treats_today < max_treats:
         treats_today += 1
         dispense()
         return True
     for i in range(len(colours)):
         if active_feature != i + 1:
             pulse_led(i, 600)
-
     return False
 
 # ---------- Treat button (optional, works alongside the app) ----------
@@ -207,6 +204,7 @@ def reply(data):
         print("notify failed:", e)
 
 def handle_command(raw):
+    global max_treats, treats_today, window_start
     name = ""
     try:
         parts = raw.decode().strip().split(":")
@@ -232,7 +230,6 @@ def handle_command(raw):
                 "ok": ok,
                 "used": treats_today,
                 "max": max_treats,
-                "disabled": treats_today >= max_treats,
             })
         elif name == "set_limit":
             global max_treats
@@ -261,6 +258,15 @@ def handle_command(raw):
                 "disabled": treats_today >= max_treats,
                 "active_feature": active_feature,
             })
+        elif name == "light":
+            led_off_at[2] = None
+            colours[2].value(int(parts[1]))
+            reply({"cmd": name, "ok": True})
+        elif name == "reset":
+            treats_today = 0
+            window_start = time.time()
+            reply({"cmd": name, "ok": True, "used": 0, "max": max_treats})
+        
         else:
             reply({"cmd": name, "ok": False, "error": "unknown command"})
     except Exception as e:
@@ -299,6 +305,8 @@ while True:
     if commands:
             handle_command(commands.pop(0))
               # no request this time
+
+
     update_leds()
     check_button()
     time.sleep_ms(10)

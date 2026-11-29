@@ -27,15 +27,16 @@ export default function MainButtons({ activeButtons, onToggle, isTreatDisabled }
       text: 'text-amber-600 dark:text-amber-400',
       disabled: false,
     },
+
   
-    {
-      id: 'puzzles',
-      label: 'PlaceHolder',
-      icon: Cloud,
-      bg: 'bg-sky-300',
-      text: 'text-sky-500 dark:text-sky-300',
-      disabled: false,
-    }, 
+    // {
+    // id: 'puzzles',
+    // label: 'PlaceHolder',
+    // icon: Cloud,
+    // bg: 'bg-sky-300',
+    // text: 'text-sky-500 dark:text-sky-300',
+    // disabled: false,
+    // }, 
   ];
 
   return (

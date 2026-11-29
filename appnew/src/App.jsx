@@ -4,9 +4,16 @@ import MainButtons from './components/MainButtons';
 import Modals from './components/Modals';
 import SettingsModal from './components/SettingsModal';
 import * as pico from './bluetooth';
+import SoundModal from './components/SoundModal';
+
+const SOUND_BUTTON = 2;
+
+
 
 const ALL_OFF = { treat: false, sound: false, voice: false, puzzles: false };
- 
+const PICO_URL = 'http://177.20.10.2';
+
+
 
 export default function App() {
   const [btState, setBtState] = useState('disconnected'); // 'disconnected' | 'pairing' | 'connected' | 'failed'
@@ -45,8 +52,20 @@ export default function App() {
   useEffect(() => {
     const offMessage = pico.onMessage((data) => {
       if (data.used !== undefined) setTreatCount(data.used);
+      if (data.active_feature !== undefined) {
+        setActiveButtons(prev => ({
+          ...prev,
+          sound: data.active_feature === SOUND_BUTTON,
+          voice: data.cmd === 'status' ? prev.voice : false,
+        }));
+      }
       if (!data.ok) console.warn('Pico refused:', data);
     });
+
+    useEffect(() => {
+      if (btState === 'connected') pico.send('status').catch(console.error);
+    }, [btState]);
+
     const offDisconnect = pico.onDisconnect(() => {
       setBtState('disconnected');
       setShowDisconnectModal(false);
@@ -58,11 +77,25 @@ export default function App() {
     };
   }, []);
 
+  //Play sound
+    const [showSoundModal, setShowSoundModal] = useState(false);
+
+    const playSound = async (track) => {
+      setShowSoundModal(false);
+      try {
+        await pico.send(`toggle:${SOUND_BUTTON}:${track}`);
+      } catch (e) {
+        console.error(e);
+        alert('Could not reach the mat. Check Bluetooth.');
+      }
+    };
+
+
   // Send the treat limit after connecting and whenever it changes
   useEffect(() => {
     if (btState !== 'connected') return;
     const timer = setTimeout(() => {
-      pico.send(`limit:${treatLimit}`).catch(console.error);
+      pico.send(`set_limit:${treatLimit}`).catch(console.error);
     }, 300); // wait until the slider stops moving
     return () => clearTimeout(timer);
   }, [btState, treatLimit]);
@@ -101,13 +134,22 @@ export default function App() {
   
   const isTreatDisabled = treatCount >= treatLimit;
 
+  if (key === 'sound'){
+    setShowSoundModal(true);
+    return;
+  }
+
   const toggleButton = async (key) => {
     if (key === 'puzzles') {
-      setActive(key, !activeButtons.puzzles); // no device function yet
+      setActive(key, !activeButtons.puzzles);
       return;
     }
     if (btState !== 'connected') {
       if (btState !== 'pairing') setShowBtModal(true);
+      return;
+    }
+    if (key === 'sound' && !activeButtons.sound) {
+      setShowSoundModal(true); // 停止中なら曲を選ぶ
       return;
     }
     if (key === 'treat' && (activeButtons.treat || isTreatDisabled)) return;
@@ -115,7 +157,7 @@ export default function App() {
     const next = !activeButtons[key];
     const command = {
       treat: 'treat',
-      sound: next ? 'play:1' : 'stop',
+      sound: 'stop',
       voice: next ? 'light:1' : 'light:0',
     }[key];
 
@@ -130,7 +172,6 @@ export default function App() {
     }
   };
 
-
  
   const changeTreatLimit = (value) => {
     setTreatLimit(Math.min(50, Math.max(0, Math.round(value) || 0)));
@@ -142,7 +183,6 @@ export default function App() {
       pico.send('reset').catch(console.error);
     }
   };
-
 
   return (
     <div className="bg-gray-100 dark:bg-gray-950 flex items-center justify-center min-h-screen p-4">
@@ -188,11 +228,17 @@ export default function App() {
           show={showSettings}
           onClose={() => setShowSettings(false)}
           treatLimit={treatLimit}
-          setTreatLimit={setTreatLimit}
+          setTreatLimit={changeTreatLimit}
           treatCount={treatCount}
-          setTreatCount={setTreatCount}
+          setTreatCount={changeTreatCount}
           theme={theme}
           setTheme={setTheme}
+        />
+
+        <SoundModal
+          show={showSoundModal}
+          onClose={() => setShowSoundModal(false)}
+          onSelect={playSound}
         />
 
       </div>

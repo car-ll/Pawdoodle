@@ -1,7 +1,7 @@
 const DEVICE_NAME = "Interactive Dog Mat";
-const SERVICE_UUID = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E";
-const RX_UUID = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"; // app -> Pico
-const TX_UUID = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"; // Pico -> app
+const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const RX_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"; // app -> Pico
+const TX_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"; // Pico -> app
 
 let device = null;
 let rxChar = null;
