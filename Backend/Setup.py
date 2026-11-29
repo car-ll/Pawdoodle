@@ -140,7 +140,7 @@ def check_button():
             if treat_button.value() == 0:
                 btn_down = True
                 if not try_dispense():
-                    for i in range(3):
+                    for i in range(len(colours)):
                         light(i)    # all colours flash when the limit is hit
     else:
         btn_down = False
@@ -232,7 +232,6 @@ def handle_command(raw):
                 "max": max_treats,
             })
         elif name == "set_limit":
-            global max_treats
             new_limit = max(0, min(50, int(parts[1])))
             max_treats = new_limit
             reply({
