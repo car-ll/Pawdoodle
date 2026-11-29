@@ -3,7 +3,7 @@ from micropython import const
 import bluetooth, json, time
 
 # ---------- Settings ----------
-DEVICE_NAME = "Interactive Dog Mat"
+DEVICE_NAME = "interactive-dog-mat"
 DEFAULT_MAX_TREATS = 5
 DAY_SECONDS = 24 * 60 * 60
 VOLUME = 20            # 0-30
