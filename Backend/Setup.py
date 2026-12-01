@@ -2,8 +2,10 @@ from machine import Pin, PWM, UART
 import network, socket, time
 
 # ---------- Settings ----------
+# Personal hotspot
 SSID = "Car"
 PASSWORD = "carltadross"
+
 MAX_TREATS = 5
 DAY_SECONDS = 24 * 60 * 60
 VOLUME = 20            # 0-30
