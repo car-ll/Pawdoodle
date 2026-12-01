@@ -1,11 +1,11 @@
-# Pawdoodle - Pet Training Platform
+# Pawdoodle 
 
-A modern, responsive web application for pet training, designed with React and styled-components.
+A modern, responsive web application for pet engagement, designed with React and styled-components.
 
 ## Features
 
-- **Responsive Design**: Built with mobile-first approach using media queries.
-- **Interactive Elements**: Hover effects, button animations, and smooth scrolling.
+- **Lights**: Different colour options and configurations to trigger.
+- **Sound**: Library of pre-downloaded sound effects to output to mat.
 - **Modern UI**: Clean, minimalist design with high-quality visuals.
 - **Component-Based**: Reusable React components for easy maintenance.
 
