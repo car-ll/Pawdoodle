@@ -1,24 +1,33 @@
 import { useState } from 'react'
 import './App.css'
 import logo from './assets/pawdoodle.png'
+import { usePico } from './hooks/usePico'
 
-/*Modal content definitions*/
+/*
+ * Each sound corresponds to a track number on the DFPlayer Mini.
+ * The files on the SD card are named 001.mp3, 002.mp3, etc.
+ * Update these if you re-order the tracks on the SD card.
+ */
 const SOUNDS = [
-  { id: 'bark', label: 'Bark' },
-  { id: 'bird', label: 'Bird' },
-  { id: 'whistle', label: 'Whistle' },
-  { id: 'cat', label: 'Cat' },
-  { id: 'clicker', label: 'Clicker' },
+  { id: 'bark',    label: 'Bark',    track: 1 },
+  { id: 'bird',    label: 'Bird',    track: 2 },
+  { id: 'whistle', label: 'Whistle', track: 3 },
+  { id: 'cat',     label: 'Cat',     track: 4 },
+  { id: 'clicker', label: 'Clicker', track: 5 },
 ]
 
+/*
+ * colour values map to the LED groups on the Pico:
+ *   1 = pin 7, 2 = pin 8, 3 = pin 11
+ * The Pico defaults colour to ((track-1) % 3) + 1 when omitted.
+ */
 const COLOURS = [
-  { id: 'red', label: 'Red', hex: '#e05252' },
-  { id: 'yellow', label: 'Yellow', hex: '#e0c832' },
-  { id: 'green', label: 'Green', hex: '#4caf78' },
-  { id: 'blue', label: 'Blue', hex: '#4c8caf' },
+  { id: 'red',    label: 'Red',    hex: '#e05252', value: 1 },
+  { id: 'yellow', label: 'Yellow', hex: '#e0c832', value: 2 },
+  { id: 'blue',   label: 'Blue',   hex: '#4f86e8', value: 3 },
 ]
 
-/* Modal Template*/
+/* Modal Template */
 function Modal({ title, onClose, children }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -31,24 +40,54 @@ function Modal({ title, onClose, children }) {
   )
 }
 
-/* Bluetooth SVG */
-function BluetoothIcon({ className }) {
+/* Wi-Fi SVG icon */
+function WifiIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M17.71 7.71 12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z" />
+      <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 0 0-6 0zm-4-4l2 2a7.074 7.074 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" />
     </svg>
   )
 }
 
 export default function App() {
+  const pico = usePico()
+
   const [modal, setModal] = useState(null)
-  const [btConnected, setBt] = useState(false)
   const [selectedSound, setSound] = useState(null)
   const [selectedColour, setColour] = useState(null)
   const [customText, setCustomText] = useState('')
+  const [lastResult, setLastResult] = useState(null)
 
   const open = (name) => setModal(name)
-  const close = () => setModal(null)
+  const close = () => { setModal(null); setLastResult(null) }
+
+  // ── Handlers that call the Pico ──
+
+  async function handleTreat() {
+    const data = await pico.dispenseTreat()
+    if (data && !data.ok) {
+      setLastResult(data.reason || 'Could not dispense.')
+    } else if (data?.ok) {
+      setLastResult(`Treat dispensed! (${data.used}/${data.max} today)`)
+    }
+  }
+
+  async function handlePlaySound() {
+    const sound = SOUNDS.find(s => s.id === selectedSound)
+    if (!sound) return
+    const colour = selectedColour
+      ? COLOURS.find(c => c.id === selectedColour)?.value
+      : undefined
+    await pico.playSound(sound.track, colour)
+    close()
+  }
+
+  async function handleSetLight() {
+    const colour = COLOURS.find(c => c.id === selectedColour)
+    if (!colour) return
+    await pico.playSound(1, colour.value)
+    close()
+  }
 
   return (
     <>
@@ -56,15 +95,26 @@ export default function App() {
 
       <div className="layout">
 
-        {/* Bluetooth button */}
-        <button
-          className={`btn btn-medium${btConnected ? ' bt-connected' : ''}`}
-          id="btn-bluetooth"
-          onClick={() => open('bluetooth')}
-        >
-          <BluetoothIcon className="bt-icon" />
-          {btConnected ? 'Connected' : 'Bluetooth'}
-        </button>
+        {/* Connection status badge (read-only) */}
+        <div className={`status-badge${pico.connected ? ' online' : ' offline'}`}>
+          <WifiIcon className="bt-icon" />
+          {pico.connected ? 'Connected' : 'Disconnected'}
+        </div>
+
+        {/* Status line */}
+        {pico.connected && (
+          <p className="status-line">
+            Treats today: {pico.treatsUsed} / {pico.treatsMax}
+          </p>
+        )}
+
+        {/* Error banner */}
+        {pico.error && (
+          <div className="error-banner" role="alert">
+            <span>{pico.error}</span>
+            <button onClick={pico.dismissError} aria-label="Dismiss">&#x2715;</button>
+          </div>
+        )}
 
         {/* 2x2 grid */}
         <div className="btn-grid">
@@ -84,36 +134,21 @@ export default function App() {
 
       </div>
 
-      {/* Bluetooth modal */}
-      {modal === 'bluetooth' && (
-        <Modal title="Bluetooth" onClose={close}>
-          <p className="modal-desc">
-            {btConnected
-              ? 'Your PawDoodle mat is currently connected.'
-              : 'Connect your PawDoodle mat via Bluetooth to get started.'}
-          </p>
-          <button
-            className={`modal-action-btn primary${btConnected ? ' danger' : ''}`}
-            onClick={() => { setBt(v => !v); close() }}
-          >
-            {btConnected ? 'Disconnect' : 'Connect'}
-          </button>
-        </Modal>
-      )}
-
       {/* Treat modal */}
       {modal === 'treat' && (
         <Modal title="Dispense a Treat" onClose={close}>
           <p className="modal-desc">
             Tap the button below to trigger the treat dispenser on the mat.
+            {pico.connected && ` (${pico.treatsUsed}/${pico.treatsMax} used today)`}
           </p>
+          {lastResult && <p className="modal-result">{lastResult}</p>}
           <button
             className="modal-action-btn primary"
-            disabled={!btConnected}
-            title={!btConnected ? 'Connect via Bluetooth first' : undefined}
-            onClick={close}
+            disabled={!pico.connected || pico.busy}
+            title={!pico.connected ? 'Mat not connected' : undefined}
+            onClick={handleTreat}
           >
-            {btConnected ? 'Dispense Treat' : 'Not Connected'}
+            {!pico.connected ? 'Not Connected' : pico.busy ? 'Dispensing\u2026' : 'Dispense Treat'}
           </button>
         </Modal>
       )}
@@ -139,11 +174,11 @@ export default function App() {
           </ul>
           <button
             className="modal-action-btn primary"
-            disabled={!selectedSound || !btConnected}
-            title={!btConnected ? 'Connect via Bluetooth first' : undefined}
-            onClick={close}
+            disabled={!selectedSound || !pico.connected || pico.busy}
+            title={!pico.connected ? 'Mat not connected' : undefined}
+            onClick={handlePlaySound}
           >
-            {btConnected ? 'Play Sound' : 'Not Connected'}
+            {!pico.connected ? 'Not Connected' : pico.busy ? 'Playing\u2026' : 'Play Sound'}
           </button>
         </Modal>
       )}
@@ -169,11 +204,11 @@ export default function App() {
           </div>
           <button
             className="modal-action-btn primary"
-            disabled={!selectedColour || !btConnected}
-            title={!btConnected ? 'Connect via Bluetooth first' : undefined}
-            onClick={close}
+            disabled={!selectedColour || !pico.connected || pico.busy}
+            title={!pico.connected ? 'Mat not connected' : undefined}
+            onClick={handleSetLight}
           >
-            {btConnected ? 'Set Light' : 'Not Connected'}
+            {!pico.connected ? 'Not Connected' : pico.busy ? 'Setting\u2026' : 'Set Light'}
           </button>
         </Modal>
       )}
@@ -194,11 +229,11 @@ export default function App() {
           />
           <button
             className="modal-action-btn primary"
-            disabled={!customText.trim() || !btConnected}
-            title={!btConnected ? 'Connect via Bluetooth first' : undefined}
+            disabled={!customText.trim() || !pico.connected}
+            title={!pico.connected ? 'Mat not connected' : undefined}
             onClick={close}
           >
-            {btConnected ? 'Dismiss' : 'Not Connected'}
+            {pico.connected ? 'Dismiss' : 'Not Connected'}
           </button>
         </Modal>
       )}
