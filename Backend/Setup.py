@@ -33,8 +33,12 @@ COLOUR_PINS = (7, 8, 11, 12)
 colours = [Pin(p, Pin.OUT) for p in COLOUR_PINS]
 led_off_at = [None] * len(colours)
 active_feature = None
+LIGHT_INDEX = 2        # LED group used by the app's LIGHT button
+light_on = False
 
 def set_all_leds(state):
+    global light_on
+    light_on = False
     for i, p in enumerate(colours):
         p.value(1 if state else 0)
         led_off_at[i] = None
@@ -53,7 +57,7 @@ def update_leds():
             colours[i].on()
             continue
         if led_off_at[i] is not None and time.ticks_diff(now, led_off_at[i]) >= 0:
-            colours[i].off()
+            colours[i].value(1 if (i == LIGHT_INDEX and light_on) else 0)
             led_off_at[i] = None
 
 def flash(times, colour=None):
@@ -139,9 +143,11 @@ def check_button():
             time.sleep_ms(30)
             if treat_button.value() == 0:
                 btn_down = True
-                if not try_dispense():
+                ok = try_dispense()
+                if not ok:
                     for i in range(len(colours)):
                         light(i)    # all colours flash when the limit is hit
+                reply({"cmd": "treat", "ok": ok, "used": treats_today, "max": max_treats})
     else:
         btn_down = False
 
@@ -204,7 +210,7 @@ def reply(data):
         print("notify failed:", e)
 
 def handle_command(raw):
-    global max_treats, treats_today, window_start
+    global max_treats, treats_today, window_start, light_on
     name = ""
     try:
         parts = raw.decode().strip().split(":")
@@ -258,8 +264,9 @@ def handle_command(raw):
                 "active_feature": active_feature,
             })
         elif name == "light":
-            led_off_at[2] = None
-            colours[2].value(int(parts[1]))
+            light_on = int(parts[1]) == 1
+            led_off_at[LIGHT_INDEX] = None
+            colours[LIGHT_INDEX].value(1 if light_on else 0)
             reply({"cmd": name, "ok": True})
         elif name == "reset":
             treats_today = 0
@@ -302,11 +309,8 @@ flash(3)
 # ---------- Main loop ----------
 while True:
     if commands:
-            handle_command(commands.pop(0))
-              # no request this time
-
+        handle_command(commands.pop(0))
 
     update_leds()
     check_button()
     time.sleep_ms(10)
-    

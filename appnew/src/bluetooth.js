@@ -1,15 +1,15 @@
 const DEVICE_NAME = "interactive-dog-mat";
 const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-const RX_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"; // app -> Pico
-const TX_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"; // Pico -> app
-
+const RX_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // app -> Pico
+const TX_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // Pico -> app
+ 
 let device = null;
 let rxChar = null;
 let buffer = "";
 let queue = Promise.resolve();
 const messageListeners = new Set();
 const disconnectListeners = new Set();
-
+ 
 function handleNotify(event) {
   buffer += new TextDecoder().decode(event.target.value);
   const lines = buffer.split("\n");
@@ -23,13 +23,13 @@ function handleNotify(event) {
     }
   }
 }
-
+ 
 function handleDisconnect() {
   rxChar = null;
   buffer = "";
   disconnectListeners.forEach((fn) => fn());
 }
-
+ 
 // Must be called from a click handler (browser rule).
 // Returns false if the user closes the device list without choosing.
 export async function connect() {
@@ -51,7 +51,7 @@ export async function connect() {
   device?.removeEventListener("gattserverdisconnected", handleDisconnect);
   device = selected;
   device.addEventListener("gattserverdisconnected", handleDisconnect);
-
+ 
   try {
     const server = await device.gatt.connect();
     const service = await server.getPrimaryService(SERVICE_UUID);
@@ -68,11 +68,11 @@ export async function connect() {
   }
   return true;
 }
-
+ 
 export function disconnect() {
   device?.gatt.disconnect();
 }
-
+ 
 // Examples: send("play:1"), send("treat"), send("volume:15")
 export function send(command) {
   const job = queue.then(async () => {
@@ -82,13 +82,14 @@ export function send(command) {
   queue = job.catch(() => {}); // one failure must not block later commands
   return job;
 }
-
+ 
 export function onMessage(fn) {
   messageListeners.add(fn);
   return () => messageListeners.delete(fn);
 }
-
+ 
 export function onDisconnect(fn) {
   disconnectListeners.add(fn);
   return () => disconnectListeners.delete(fn);
 }
+ 
