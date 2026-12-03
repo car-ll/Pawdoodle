@@ -9,11 +9,11 @@ import { usePico } from './hooks/usePico'
  * Update these if you re-order the tracks on the SD card.
  */
 const SOUNDS = [
-  { id: 'bark',    label: 'Bark',    track: 1 },
-  { id: 'bird',    label: 'Bird',    track: 2 },
+  { id: 'bark',    label: 'Bark',    track: 4 },
+  { id: 'bird',    label: 'Bird',    track: 5 },
   { id: 'whistle', label: 'Whistle', track: 3 },
-  { id: 'cat',     label: 'Cat',     track: 4 },
-  { id: 'clicker', label: 'Clicker', track: 5 },
+  { id: 'cat',     label: 'Cat',     track: 2 },
+  { id: 'clicker', label: 'Clicker', track: 1 },
 ]
 
 /*
@@ -23,8 +23,8 @@ const SOUNDS = [
  */
 const COLOURS = [
   { id: 'red',    label: 'Red',    hex: '#e05252', value: 1 },
-  { id: 'yellow', label: 'Yellow', hex: '#e0c832', value: 2 },
-  { id: 'blue',   label: 'Blue',   hex: '#4f86e8', value: 3 },
+  { id: 'blue',   label: 'Blue',   hex: '#4f86e8', value: 2 },
+  { id: 'yellow', label: 'Yellow', hex: '#e0c832', value: 3 },
 ]
 
 /* Modal Template */
