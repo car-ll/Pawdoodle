@@ -1,9 +1,12 @@
 # Setup_v2.py: same as Setup.py, with the changes found while testing the real board:
 #   LEDs on GP10 / GP11 / GP12 (red / blue / yellow), DFPlayer RX on GP8 (through 1k),
 #   360-degree treat servo (spin 1250 us for 0.5 s, then stop),
-#   WiFi check uses wlan.isconnected(), colour number limited to 0-2.
+#   WiFi check uses wlan.isconnected() (no WiFi: red flashes 3 times, then button-only mode),
+#   colour number limited to 0-2,
+#   and the web app is served by the Pico itself: copy Backend/www to the Pico with
+#   upload_to_pico.py, then open http://<Pico IP>/ on a phone on the same WiFi.
 from machine import Pin, PWM, UART
-import network, socket, time
+import network, socket, time, os
 
 # ---------- Settings ----------
 # Personal hotspot
@@ -118,7 +121,7 @@ if wlan.isconnected():
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("0.0.0.0", 80))
-    srv.listen(2)
+    srv.listen(5)   # a browser loading the app asks for several files at once
     srv.settimeout(0.05)
 else:
     print("WiFi failed, running with the treat button only")
@@ -135,8 +138,7 @@ def flash(times, colour=None):
 if wlan.isconnected():
     flash(3) #colours flash 3 times meaning connected to wifi
 else:
-    while True:
-        flash(1,0) #one colour blinks no connection
+    flash(3, 0)   # red flashes 3 times: no WiFi, the treat button still works
 
 # ---------- Web server ----------
 def respond(conn, code, body):
@@ -154,6 +156,46 @@ def parse_query(q):
             k, v = pair.split("=", 1)
             params[k] = v
     return params
+
+# ---------- The web app, stored on the Pico in /www ----------
+# Open http://<Pico IP>/ on a phone on the same WiFi. Text files are stored gzipped (name.gz).
+TYPES = {"html": "text/html", "js": "application/javascript", "css": "text/css",
+         "svg": "image/svg+xml", "png": "image/png", "ico": "image/x-icon"}
+file_buf = bytearray(1024)
+
+def send_file(conn, path):
+    if path == "/":
+        path = "/index.html"
+    if ".." in path:
+        respond(conn, "404 Not Found", '{"error":"not found"}')
+        return
+    name, gz = "/www" + path + ".gz", True
+    try:
+        size = os.stat(name)[6]
+    except OSError:
+        name, gz = "/www" + path, False
+        try:
+            size = os.stat(name)[6]
+        except OSError:
+            respond(conn, "404 Not Found", '{"error":"not found"}')
+            return
+    kind = TYPES.get(path.rsplit(".", 1)[-1], "application/octet-stream")
+    head = "HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\n" % (kind, size)
+    if gz:
+        head += "Content-Encoding: gzip\r\n"
+    if path.startswith("/assets/"):
+        head += "Cache-Control: max-age=604800\r\n"   # these names change on every build
+    else:
+        head += "Cache-Control: no-cache\r\n"
+    conn.settimeout(5)
+    conn.write(head + "Connection: close\r\n\r\n")
+    mv = memoryview(file_buf)
+    with open(name, "rb") as f:
+        while True:
+            n = f.readinto(file_buf)
+            if not n:
+                break
+            conn.write(mv[:n])
 
 def handle(conn):
     try:
@@ -188,7 +230,7 @@ def handle(conn):
         elif path == "/status":
             respond(conn, "200 OK", '{"treats_used":%d,"treats_max":%d}' % (treats_today, MAX_TREATS))
         else:
-            respond(conn, "404 Not Found", '{"error":"not found"}')
+            send_file(conn, path)          # the app's own files (index.html, scripts, pictures)
     except Exception as e:
         try:
             respond(conn, "400 Bad Request", '{"error":"bad request"}')
