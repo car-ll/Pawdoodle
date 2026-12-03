@@ -29,7 +29,7 @@ def set_volume(v):
 # ---------- Colour LED groups (each pin drives a transistor base) ----------
 
 #COLOR_PINS 12 = stakeholder
-COLOUR_PINS = (7, 8, 11, 12)
+COLOUR_PINS = (7, 8, 11)
 colours = [Pin(p, Pin.OUT) for p in COLOUR_PINS]
 led_off_at = [None] * len(colours)
 active_feature = None
