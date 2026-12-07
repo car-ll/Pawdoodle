@@ -1,0 +1,406 @@
+/* Top-left logo */
+.site-logo {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  height: 150px;
+  width: auto;
+  z-index: 10;
+}
+
+/* Layout wrapper */
+.layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+/* 2x2 grid of big buttons */
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Shared button base */
+.btn {
+  cursor: pointer;
+  border-radius: 16px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--bg-surface);
+  color: var(--text-h);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-light);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Medium Bluetooth button (top) */
+.btn-medium {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 40px;
+  font-size: 1rem;
+}
+
+.btn-medium.bt-connected {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.bt-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+/* Big buttons (2x2 grid) */
+.btn-big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  font-size: 1.2rem;
+  width: 100%;
+}
+
+.btn-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fade-in 0.15s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 32px 28px;
+  width: min(480px, 90vw);
+  box-shadow: var(--shadow-lg);
+  animation: slide-up 0.2s ease;
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s, border-color 0.2s;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.modal-close:hover {
+  opacity: 1;
+  border-color: var(--border);
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.modal-desc {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* Primary / danger action buttons inside modal */
+.modal-action-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  margin-top: 8px;
+}
+
+.modal-action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.modal-action-btn:not(:disabled):hover {
+  opacity: 0.88;
+}
+
+.modal-action-btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.modal-action-btn.primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+}
+
+.modal-action-btn.danger {
+  background: #c0392b;
+  color: #fff;
+}
+
+/* SOUND OPTION LIST */
+.option-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+  text-align: left;
+}
+
+.option-item:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-light);
+}
+
+.option-item.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.option-item .check {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* COLOUR SWATCHES */
+.colour-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.colour-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.colour-swatch:hover {
+  border-color: var(--swatch);
+  background: color-mix(in srgb, var(--swatch) 8%, var(--bg-surface));
+}
+
+.colour-swatch.selected {
+  border-color: var(--swatch);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--swatch) 25%, transparent);
+}
+
+.swatch-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--swatch);
+  display: block;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.swatch-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* CONNECTION STATUS BADGE */
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 28px;
+  border-radius: 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+}
+
+.status-badge.online {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.status-badge.offline {
+  background: #fdecea;
+  color: #b71c1c;
+  border-color: #f5c6cb;
+}
+
+/* STATUS LINE */
+.status-line {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: -8px 0 0;
+}
+
+/* ERROR BANNER */
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 600px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #b71c1c;
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: fade-in 0.15s ease;
+}
+
+.error-banner button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+  padding: 2px 6px;
+}
+
+.error-banner button:hover {
+  opacity: 1;
+}
+
+/* MODAL RESULT TEXT */
+.modal-result {
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+/* CUSTOM INPUT (textarea and text fields) */
+.custom-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-h);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  padding: 12px 14px;
+  resize: vertical;
+  font-family: inherit;
+  margin-bottom: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.custom-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+input.custom-input {
+  resize: none;
+}
