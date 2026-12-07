@@ -6,7 +6,7 @@ import { TreatModal, SoundModal, LightModal, CustomModal } from './components/Ac
 import SettingsModal from './components/SettingsModal'
 import Modals from './components/Modals'
 
-const WIFI_NAME = 'Car' // Setup_v2.py の SSID
+const WIFI_NAME = 'Car' // Setup_v2.py : SSID
 
 const SOUNDS = [
   { id: 'bark',    label: 'Bark',    track: 4 },
@@ -34,12 +34,12 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false)
   const [theme, setTheme] = useState('light')
 
-  // WiFi接続モーダル
+  // WiFi Connect Modal
   const [showBtModal, setShowBtModal] = useState(false)
   const [showFailModal, setShowFailModal] = useState(false)
   const [pairing, setPairing] = useState(false)
 
-  // 1日の上限(0〜50)。接続時とスライダー変更時にPicoへ送る
+  // Daily limit
   const [treatLimit, setTreatLimit] = useState(() => {
     try { return Number(localStorage.getItem('treatLimit') ?? 5) } catch { return 5 }
   })
@@ -70,7 +70,7 @@ export default function App() {
     root.classList.toggle('dark', dark)
   }, [theme])
 
-  // ── 肉球 ──
+  // ── Paw ──
   const handlePawClick = () => {
     if (pairing) return
     if (pico.connected) pico.refreshStatus()
@@ -85,7 +85,7 @@ export default function App() {
     if (!data) setShowFailModal(true)
   }
 
-  // ── Picoへの操作 ──
+  // ── Pico Handling ──
   async function handleTreat() {
     if (isTreatDisabled) {
       setLastResult(`Daily limit reached (${pico.treatsUsed}/${pico.treatsMax})`)
@@ -137,7 +137,7 @@ export default function App() {
           )}
         </div>
 
-        {/* WiFi接続モーダル */}
+        {/* WiFi Modal */}
         <Modals
           wifiName={WIFI_NAME}
           showBtModal={showBtModal}
