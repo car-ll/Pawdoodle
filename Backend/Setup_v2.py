@@ -80,6 +80,12 @@ def try_dispense():
         return True
     return False
 
+HARD_MAX = 50
+
+def set_limit(n):
+    global MAX_TREATS
+    MAX_TREATS = max(0, min(HARD_MAX, n)) 
+
 # ---------- Treat button (optional, works alongside the app) ----------
 treat_button = Pin(17, Pin.IN, Pin.PULL_UP)
 btn_down = False

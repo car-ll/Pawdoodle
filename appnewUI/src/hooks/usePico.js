@@ -127,6 +127,12 @@ export function usePico() {
     return data
   }, [request])
 
+  const setLimit = useCallback(async (n) => {
+    const data = await request('/limit', { n })
+    if (data?.ok) setTreatsMax(data.max)
+    return data
+  }, [request])
+
   // ── Dismiss error ──
   const dismissError = useCallback(() => setError(''), [])
 
@@ -147,5 +153,6 @@ export function usePico() {
     setVolume,     // setVolume(0-30)
     stopSound,
     refreshStatus,
+    setLimit,
   }
 }

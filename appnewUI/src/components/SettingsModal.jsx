@@ -1,10 +1,8 @@
 import { ChevronLeft, Settings } from 'lucide-react'
 
-/*
- * UI-only settings. The daily treat limit lives on the Pico (MAX_TREATS in
- * Setup_v2.py) and there is no endpoint to change it, so it is shown read-only.
- */
-export default function SettingsModal({ show, onClose, treatsUsed, treatsMax, connected, theme, setTheme }) {
+export default function SettingsModal({
+  show, onClose, treatsUsed, treatsMax, treatLimit, setTreatLimit, connected, theme, setTheme,
+}) {
   if (!show) return null
 
   return (
@@ -20,16 +18,31 @@ export default function SettingsModal({ show, onClose, treatsUsed, treatsMax, co
           <div className="w-6" />
         </div>
 
-        {/* Treat count (read-only, from the mat) */}
+        <div className="mt-6">
+          <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-2">Daily Treat Limit</label>
+          <input
+            type="number" min="0" max="50" value={treatLimit}
+            onChange={(e) => setTreatLimit(Number(e.target.value))}
+            className="w-full p-2 border rounded-lg text-center font-bold text-lg dark:bg-gray-800 dark:text-white dark:border-gray-700"
+          />
+          <input
+            type="range" min="0" max={treatsMax} value={treatLimit}
+            onChange={(e) => setTreatLimit(Number(e.target.value))}
+            className="w-full mt-3 accent-amber-500"
+          />
+          <div className="flex justify-between text-xs text-gray-400 mt-1">
+            <span>0</span><span>50</span>
+          </div>
+        </div>
+
         <div className="mt-6 bg-gray-50 dark:bg-gray-800 p-4 rounded-xl text-center border dark:border-gray-700">
           <span className="text-xs text-gray-500 dark:text-gray-400 block mb-1">Treats today</span>
           <span className="text-3xl font-extrabold text-blue-600 dark:text-blue-400">
-            {connected ? treatsUsed : '–'}{' '}
-            <span className="text-sm text-gray-400 font-normal">/ {treatsMax}</span>
+            {connected ? treatsUsed : '—'}{' '}
+            <span className="text-sm text-gray-400 font-normal">/ {treatLimit}</span>
           </span>
         </div>
 
-        {/* Theme */}
         <div className="mt-6">
           <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-2">App Theme</label>
           <div className="grid grid-cols-3 gap-2">
@@ -50,10 +63,7 @@ export default function SettingsModal({ show, onClose, treatsUsed, treatsMax, co
         </div>
       </div>
 
-      <button
-        onClick={onClose}
-        className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow"
-      >
+      <button onClick={onClose} className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow">
         Back
       </button>
     </div>
