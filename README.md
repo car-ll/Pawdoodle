@@ -62,19 +62,4 @@ To preview the production build:
 npm run preview
 ```
 
-## Project Structure
 
-```
-Pawdoodle/
-├── public/             # Static assets
-├── src/
-│   ├── components/     # Reusable UI components
-│   ├── pages/          # Page-level components
-│   ├── styles/         # Global styles and themes
-│   ├── App.jsx         # Main application component
-│   ├── main.jsx        # Entry point
-│   └── vite.config.js  # Vite configuration
-├── .gitignore          # Files to ignore from git
-├── package.json        # Project dependencies and scripts
-└── README.md           # Project documentation
-```
